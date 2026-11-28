@@ -24,3 +24,26 @@ auto main() -> int {
   table.printTable();
   return 0;
 }
+/*
+ * Supported Arabizi spelling variations:
+ *
+ * 1. remove short omission:
+ *    3ayez -> 3ayz
+ *    3amel -> 3aml
+ *
+ * 2. interchange long vowels (i.e. ee -> i):
+ *    kteer -> ketir
+ *    gameel -> gamil
+ *
+ * 3. interchange numbers with letters:
+ *    5alas -> khalas
+ *    3arabi -> arabi
+ *
+ * 4. interchange vowels (e.g. e <-> i, o <-> u):
+ *    mesh -> mish
+ *    bokra -> bukra
+ *
+ * 5. taa endding:
+ *    7elwa -> 7elwah
+ *    gamila -> gamilah
+ */
