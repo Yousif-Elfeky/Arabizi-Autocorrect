@@ -6,6 +6,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS ON)
 
 add_subdirectory(HashTable)
+add_subdirectory(AutoCorrect)
 
 add_executable(Arabizi-Autocorrect
     main.cpp
@@ -13,4 +14,5 @@ add_executable(Arabizi-Autocorrect
 target_link_libraries(Arabizi-Autocorrect
     PRIVATE
         HashTable
+        AutoCorrect
 )
