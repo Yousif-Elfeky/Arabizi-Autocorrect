@@ -165,14 +165,15 @@ void HashTable::printTable() const {
 
   for (std::size_t i = 0; i < capacity(); ++i) {
     if (m_table[i].has_value()) {
+      // allign words to the left
       std::println("|{:^{}}|{:<{}}|{:^{}}|", i, indexWidth, m_table[i]->text,
                    wordWidth, m_table[i]->frequency, freqWidth);
     } else {
+      // allign [EMPTY] to the center
       std::println("|{:^{}}|{:^{}}|{:^{}}|", i, indexWidth, "[EMPTY]",
                    wordWidth, "-", freqWidth);
     }
   }
-
   std::println("{}", separator);
   std::println(" Occupied: {} / {}", m_occupied, capacity());
   std::println("");
