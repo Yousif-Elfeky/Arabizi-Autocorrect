@@ -1,6 +1,7 @@
 #include "HashTable.hpp"
 
 #include <optional>
+#include <print>
 #include <utility>
 
 HashTable::HashTable() noexcept { m_table.resize(10, std::nullopt); }
@@ -15,7 +16,7 @@ HashTable::~HashTable() {
 }
 
 double HashTable::getLF() const {
-  return static_cast<double>(occupied() + 1) / capacity();
+  return static_cast<double>(occupied()) / capacity();
 }
 
 std::size_t HashTable::capacity() const { return m_table.size(); }
@@ -32,39 +33,79 @@ std::size_t HashTable::hash(const std::string& key, std::size_t attempt) const {
   return (h_key + attempt) % capacity();
 }
 void HashTable::insert(const std::string& s) {
-  if (getLF() > MAX_LOAD_FACTOR) {
-    rebuild(getPrimeCap(REBUILD_FACTOR));
-  }
-  std::size_t attempt{0};
-  for (; attempt < capacity(); ++attempt) {
+  for (std::size_t attempt{0}; attempt < capacity(); ++attempt) {
     std::size_t idx = hash(s, attempt);
-    if (!m_table.at(idx).has_value()) {
-      m_table.at(idx) = s;
-      ++m_occupied;
+    if (m_table.at(idx).has_value()) {
+      if (m_table.at(idx)->text == s) {
+        ++m_table.at(idx)->frequency;
+        return;
+      }
+      ++m_totalCollisions;
+      continue;
+    }
+    // resize if needed
+    if (static_cast<double>(m_occupied + 1) / capacity() > MAX_LOAD_FACTOR) {
+      rebuild(getPrimeCap(REBUILD_FACTOR));
+      insert(s);
       return;
     }
+    m_table.at(idx).emplace(Word{s, 1});
+    ++m_occupied;
+    return;
   }
-  // always true if we reach here
-  if (attempt == capacity()) {
-    rebuild(getPrimeCap(REBUILD_FACTOR));
-    insert(s);
+  // no empty slots? resize and insert again.
+  rebuild(getPrimeCap(REBUILD_FACTOR));
+  insert(s);
+}
+Word* HashTable::find(const std::string& s) {
+  std::size_t probes{0};
+  for (std::size_t attempt{0}; attempt < capacity(); ++attempt) {
+    ++probes;
+    std::size_t idx = hash(s, attempt);
+    if (!m_table.at(idx).has_value()) {
+      break;
+    }
+    if ((*m_table.at(idx)).text == s) {
+      m_totalProbes += probes;
+      m_maxProbes = std::max(m_maxProbes, probes);
+      ++m_searches;
+      return &m_table.at(idx).value();
+    }
   }
+  m_totalProbes += probes;
+  m_maxProbes = std::max(m_maxProbes, probes);
+  ++m_searches;
+  return nullptr;
+}
+bool HashTable::remove(const std::string& s) {
+  for (std::size_t attempt{0}; attempt < capacity(); ++attempt) {
+    std::size_t idx = hash(s, attempt);
+    if (!m_table.at(idx).has_value()) {
+      return false;
+    }
+    if (m_table.at(idx)->text == s) {
+      m_table.at(idx).reset();
+      --m_occupied;
+
+      rebuild(capacity());
+      return true;
+    }
+  }
+  return false;
 }
 void HashTable::rebuild(std::size_t c) {
   auto tmp_table = std::move(m_table);
-  m_occupied = 0;
   m_table.clear();
-  m_table.resize(c, std::nullopt);
-  for (std::size_t i{0}; i < tmp_table.size(); ++i) {
-    if (tmp_table.at(i).has_value()) {
-      auto s = *tmp_table.at(i);
-      for (std::size_t attempt{0}; attempt < capacity(); ++attempt) {
-        std::size_t idx = hash(s, attempt);
-        if (!m_table.at(idx).has_value()) {
-          m_table.at(idx) = s;
-          ++m_occupied;
-          break;
-        }
+  m_table.resize(c);
+  m_occupied = 0;
+  for (auto& entry : tmp_table) {
+    if (!entry.has_value()) continue;
+    for (std::size_t attempt{0}; attempt < capacity(); ++attempt) {
+      std::size_t idx = hash(entry->text, attempt);
+      if (!m_table.at(idx).has_value()) {
+        m_table.at(idx) = std::move(entry);
+        ++m_occupied;
+        break;
       }
     }
   }
@@ -93,4 +134,46 @@ std::size_t HashTable::nextPrime(std::size_t n) const {
 }
 std::size_t HashTable::getPrimeCap(double factor) const {
   return nextPrime(static_cast<std::size_t>(factor * capacity()));
+}
+void HashTable::printStats() const {
+  double avgProbes =
+      m_searches ? static_cast<double>(m_totalProbes) / m_searches : 0.0;
+
+  std::println("\n========== HASH TABLE STATISTICS ==========");
+  std::println(" Number of words : {}", m_occupied);
+  std::println(" Table capacity  : {}", capacity());
+  std::println(" Load factor     : {:.2f}% ", getLF() * 100);
+  std::println(" Total collisions: {}", m_totalCollisions);
+  std::println(" Total searches  : {}", m_searches);
+  std::println(" Average probes  : {:.2f}", avgProbes);
+  std::println(" Maximum probes  : {}", m_maxProbes);
+  std::println("============================================\n");
+}
+void HashTable::printTable() const {
+  constexpr int indexWidth = 8;
+  constexpr int wordWidth = 25;
+  constexpr int freqWidth = 12;
+
+  const std::string separator = "+" + std::string(indexWidth, '-') + "+" +
+                                std::string(wordWidth, '-') + "+" +
+                                std::string(freqWidth, '-') + "+";
+
+  std::println("\n{}", separator);
+  std::println("|{:^{}}|{:^{}}|{:^{}}|", "INDEX", indexWidth, "WORD", wordWidth,
+               "FREQUENCY", freqWidth);
+  std::println("{}", separator);
+
+  for (std::size_t i = 0; i < capacity(); ++i) {
+    if (m_table[i].has_value()) {
+      std::println("|{:^{}}|{:<{}}|{:^{}}|", i, indexWidth, m_table[i]->text,
+                   wordWidth, m_table[i]->frequency, freqWidth);
+    } else {
+      std::println("|{:^{}}|{:^{}}|{:^{}}|", i, indexWidth, "[EMPTY]",
+                   wordWidth, "-", freqWidth);
+    }
+  }
+
+  std::println("{}", separator);
+  std::println(" Occupied: {} / {}", m_occupied, capacity());
+  std::println("");
 }

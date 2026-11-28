@@ -1,8 +1,13 @@
+#include <cfenv>
 #include <cstddef>
 #include <optional>
 #include <string>
 #include <vector>
 
+struct Word {
+  std::string text;
+  std::size_t frequency{1};
+};
 class HashTable {
   static constexpr double MAX_LOAD_FACTOR = 0.7;
   static constexpr double REBUILD_FACTOR = 1.5;
@@ -18,12 +23,16 @@ class HashTable {
   double getLF() const;
   /// @brief insert @paramaram s to the table
   void insert(const std::string& s);
+  Word* find(const std::string& s);
+  bool remove(const std::string& s);
   /// @brief @return the table size.
   std::size_t capacity() const;
   /// @brief @return number of occupied elements in the table.
   std::size_t occupied() const;
   /// @brief takes @param factor and returns the prime new capacity.
   std::size_t getPrimeCap(double factor) const;
+  void printStats() const;
+  void printTable() const;
 
  private:
   /// @brief Takes the @param key and @param attempt @return computes the hash.
@@ -36,6 +45,10 @@ class HashTable {
   std::size_t nextPrime(std::size_t n) const;
 
  private:
-  std::size_t m_occupied;
-  std::vector<std::optional<std::string>> m_table;
+  std::size_t m_occupied{0};
+  std::size_t m_totalProbes{0};
+  std::size_t m_maxProbes{0};
+  std::size_t m_searches{0};
+  std::size_t m_totalCollisions{0};
+  std::vector<std::optional<Word>> m_table{};
 };
