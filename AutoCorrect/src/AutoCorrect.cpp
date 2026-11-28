@@ -25,7 +25,7 @@ void AutoCorrect::apply_long_voles(const std::string& word,
   // define the possible replacements
   // if(ee) then -> i
   // if(oo) then -> u
-  StringPairs req{{"ee", "i"}, {"oo", "u"}};
+  const StringPairs req{{"ee", "i"}, {"oo", "u"}};
   for (const auto& [vl, vs] : req) {
     // this is an enginerring marvil
     for (std::size_t pos = word.find(vl); pos != std::string::npos;
