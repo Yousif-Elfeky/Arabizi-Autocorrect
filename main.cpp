@@ -31,9 +31,10 @@ auto main() -> int {
  *    3ayez -> 3ayz
  *    3amel -> 3aml
  *
- * 2. interchange long vowels (i.e. ee -> i):
+ * 2. interchange long vowels (i.e. ee -> i, oo -> u):
  *    kteer -> ketir
  *    gameel -> gamil
+ *    noor -> nur
  *
  * 3. interchange numbers with letters:
  *    5alas -> khalas

@@ -20,3 +20,19 @@ void AutoCorrect::apply_short_voles(const std::string& word,
     }
   }
 }
+void AutoCorrect::apply_long_voles(const std::string& word,
+                                   vstr& variants) const {
+  // define the possible replacements
+  // if(ee) then -> i
+  // if(oo) then -> u
+  StringPairs req{{"ee", "i"}, {"oo", "u"}};
+  for (const auto& [vl, vs] : req) {
+    // this is an enginerring marvil
+    for (std::size_t pos = word.find(vl); pos != std::string::npos;
+         pos = word.find(vl, pos + vl.size())) {
+      std::string variant = word;
+      variant.replace(pos, vl.size(), vs);
+      variants.push_back(variant);
+    }
+  }
+}

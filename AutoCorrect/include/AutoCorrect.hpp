@@ -5,10 +5,12 @@
 
 #include "HashTable.hpp"
 
-// alias to make my life easier :)
-typedef std::vector<std::string> vstr;
-
 class AutoCorrect {
+  // alias to make my life easier :)
+  using vstr = std::vector<std::string>;
+  using StringPair = std::pair<std::string, std::string>;
+  using StringPairs = std::vector<StringPair>;
+
  public:
   /// @brief a constructor that takes @param dictionary
   AutoCorrect(HashTable& dictionary);
