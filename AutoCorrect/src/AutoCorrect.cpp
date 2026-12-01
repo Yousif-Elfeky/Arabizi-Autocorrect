@@ -96,3 +96,72 @@ void AutoCorrect::apply_taa_ending(const std::string& word,
   if (word.ends_with("ah"))
     add_variant(variants, word.substr(0, word.size() - 1));
 }
+std::size_t AutoCorrect::edit_distance(std::string_view a,
+                                       std::string_view b) const {
+  // https://en.wikipedia.org/wiki/Edit_distance#Common_algorithm
+  // I have no idea how this works, but it does
+  if (b.size() > a.size()) std::swap(a, b);
+
+  std::vector<std::size_t> previous(b.size() + 1);
+  std::vector<std::size_t> current(b.size() + 1);
+
+  for (std::size_t j = 0; j <= b.size(); ++j) previous[j] = j;
+
+  for (std::size_t i = 1; i <= a.size(); ++i) {
+    current[0] = i;
+    for (std::size_t j = 1; j <= b.size(); ++j) {
+      const std::size_t cost = (a[i - 1] == b[j - 1]) ? 0 : 1;
+      current[j] = std::min({
+          previous[j] + 1,        // Deletion
+          current[j - 1] + 1,     // Insertion
+          previous[j - 1] + cost  // Substitution
+      });
+    }
+    previous.swap(current);
+  }
+
+  return previous.back();
+}
+std::vector<Word*> AutoCorrect::suggest(const std::string& input) {
+  struct Candidate {
+    Word* word;
+    std::size_t distance;
+  };
+
+  if (input.empty()) return {};
+
+  // the maximum edit distance we will consider for suggestions.
+  // these are arbitrary values that I chose
+  const std::size_t maxDistance = input.size() <= 4   ? 1
+                                  : input.size() <= 8 ? 2
+                                                      : 3;
+
+  std::vector<Candidate> candidates;
+
+  for (auto word : m_dictionary.getWords()) {
+    const std::size_t distance = edit_distance(input, word->text);
+
+    if (distance <= maxDistance) candidates.push_back({word, distance});
+  }
+
+  // Rank by distance first, then frequency.
+  std::sort(candidates.begin(), candidates.end(),
+            [](const Candidate& a, const Candidate& b) {
+              if (a.distance != b.distance) return a.distance < b.distance;
+
+              if (a.word->frequency != b.word->frequency)
+                return a.word->frequency > b.word->frequency;
+
+              return a.word->text < b.word->text;
+            });
+
+  std::vector<Word*> result;
+
+  // return the top 3 candidates, or less if there are not enough candidates.
+  for (std::size_t i = 0; i < std::min<std::size_t>(3, candidates.size());
+       ++i) {
+    result.push_back(candidates[i].word);
+  }
+
+  return result;
+}

@@ -33,6 +33,12 @@ class AutoCorrect {
   /// to the word in the dictionary if it is correct or a variant.
   WordCheckResult checkWord(const std::string& input);
 
+  /// @brief suggests a list of words that are similar to the input word.
+  /// @param input the word to suggest similar words for.
+  /// @return a vector of pointers to the words in the dictionary that are
+  /// similar to the input word.
+  std::vector<Word*> suggest(const std::string& input);
+
  private:
   /// @brief generates all the varians of a given @param word according to the 5
   /// rules we decided on, could expaind to more rules in the future.
@@ -50,6 +56,12 @@ class AutoCorrect {
   void apply_replacements(
       const std::string& word, vstr& variants,
       std::initializer_list<Replacement> replacements) const;
+
+  /// @brief computes the edit distance between two words.
+  /// @param a the first word.
+  /// @param b the second word.
+  /// @return the edit distance between the two words.
+  std::size_t edit_distance(std::string_view a, std::string_view b) const;
 
  private:
   HashTable& m_dictionary;

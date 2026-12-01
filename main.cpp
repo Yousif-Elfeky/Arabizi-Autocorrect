@@ -29,6 +29,9 @@ auto main() -> int {
         break;
     }
   }
+  for (Word* word : autocorrect.suggest("bokra")) {
+    std::println("{} (frequency: {})", word->text, word->frequency);
+  }
 }
 /*
  * Supported Arabizi spelling variations:
