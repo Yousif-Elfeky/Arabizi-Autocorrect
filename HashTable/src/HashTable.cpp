@@ -178,3 +178,12 @@ void HashTable::printTable() const {
   std::println(" Occupied: {} / {}", m_occupied, capacity());
   std::println("");
 }
+std::vector<Word*> HashTable::getWords() {
+  std::vector<Word*> words;
+  for (auto& entry : m_table) {
+    if (entry.has_value()) {
+      words.push_back(&entry.value());
+    }
+  }
+  return words;
+}

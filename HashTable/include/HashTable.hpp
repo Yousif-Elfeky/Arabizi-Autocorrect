@@ -1,3 +1,4 @@
+#pragma once
 #include <cstddef>
 #include <optional>
 #include <string>
@@ -30,8 +31,12 @@ class HashTable {
   std::size_t occupied() const;
   /// @brief takes @param factor and returns the prime new capacity.
   std::size_t getPrimeCap(double factor) const;
+  /// @brief prints the table statistics.
   void printStats() const;
+  /// @brief prints the table contents.
   void printTable() const;
+  /// @brief @return a vector of pointers to the words in the table.
+  std::vector<Word*> getWords();
 
  private:
   /// @brief Takes the @param key and @param attempt @return computes the hash.
