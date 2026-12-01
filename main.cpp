@@ -28,24 +28,34 @@
  *    gamila -> gamilah
  */
 auto main() -> int {
+  std::println("Welcome to the Arabizi Autocorrect program!");
+  std::println("The following Arabizi spelling variations are supported:");
+  std::println("1. Remove short omission (e.g. 3ayez -> 3ayz)");
+  std::println("2. Interchange long vowels (e.g. ee -> i, oo -> u)");
+  std::println("3. Interchange numbers with letters (e.g. 5 -> kh, 3 -> a)");
+  std::println("4. Interchange vowels (e.g. e <-> i, o <-> u)");
+  std::println("5. Taa ending (e.g. 7elwa -> 7elwah)");
+
   HashTable dictionary;
 
   dictionary.loadDictionary("wordlist.csv");
 
   AutoCorrect autocorrect{dictionary};
+  std::println("\n================================");
+  std::println("       Arabizi Autocorrect");
+  std::println("================================");
+  std::println("1. Check a sentence");
+  std::println("2. Get spelling suggestions");
+  std::println("3. Autocomplete");
+  std::println("4. Add a dictionary word");
+  std::println("5. Delete a dictionary word");
+  std::println("6. Change preferred spelling");
+  std::println("7. Save dictionary (WARNING: overwrites the existing file)");
+  std::println("0. Exit");
 
   while (true) {
-    std::println("\n================================");
-    std::println("       Arabizi Autocorrect");
-    std::println("================================");
-    std::println("1. Check a sentence");
-    std::println("2. Get spelling suggestions");
-    std::println("3. Autocomplete");
-    std::println("4. Add a dictionary word");
-    std::println("5. Delete a dictionary word");
-    std::println("6. Change preferred spelling");
-    std::println("7. Save dictionary");
-    std::println("0. Exit");
+    // make it a single line to ask the user for input not to flood the console
+    // with too many lines
     std::print("\nChoose an option: ");
 
     std::string choice;
@@ -98,11 +108,10 @@ auto main() -> int {
       std::getline(std::cin, word);
       if (dictionary.find(word)) {
         std::println("Word already exists.");
-        break;
+        continue;
       }
       dictionary.insert(word);
       std::println("Word added.");
-      break;
     } else if (choice == "5") {
       std::print("Enter the word to delete: ");
       std::string word;
@@ -112,7 +121,6 @@ auto main() -> int {
       else
         std::println("Word not found.");
 
-      break;
     } else if (choice == "6") {
       std::string oldWord, newWord;
 
@@ -125,12 +133,12 @@ auto main() -> int {
 
       if (!oldEntry) {
         std::println("Original word not found.");
-        break;
+        continue;
       }
 
       if (dictionary.find(newWord)) {
         std::println("New spelling already exists.");
-        break;
+        continue;
       }
       const std::size_t frequency = oldEntry->frequency;
 
@@ -141,16 +149,19 @@ auto main() -> int {
         std::println("Could not rename word.");
       }
 
-      break;
     } else if (choice == "7") {
-      if (dictionary.saveDictionary("wordlist1.csv"))
+      if (dictionary.saveDictionary("wordlist.csv"))
         std::println("Dictionary saved.");
       else
         std::println("Could not save dictionary.");
-      break;
     } else {
       std::println("Invalid option. Please choose 0-7.");
     }
+
+    std::println("");
+    std::print(
+        "Options: 1) Check  2) Suggest  3) Complete  4) Add  5) Delete  "
+        "6) Rename  7) Save  0) Exit\n");
   }
   return 0;
 }

@@ -28,6 +28,7 @@ std::size_t HashTable::occupied() const { return m_occupied; }
 std::size_t HashTable::hash(const std::string& key, std::size_t attempt) const {
   size_t h_key{0};
   // using polynomail rooling to make sure that the carachter order matters
+  // https://www.geeksforgeeks.org/dsa/string-hashing-using-polynomial-rolling-hash-function/
   constexpr std::size_t p = 31;
   for (const char& c : key) {
     h_key = h_key * p + static_cast<unsigned char>(c);
