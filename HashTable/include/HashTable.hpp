@@ -4,10 +4,19 @@
 #include <string>
 #include <vector>
 
+/// @brief A struct representing a word and its frequency.
 struct Word {
   std::string text;
   std::size_t frequency{1};
 };
+/**
+ * @brief A hash table implementation for storing words and their frequencies.
+ * The table is responsible for managing collisions using open addressing and
+ * linear probing. It also provides methods for inserting, finding, and removing
+ * words, as well as loading and saving the dictionary from/to a CSV file. The
+ * table automatically resizes when the load factor exceeds a predefined
+ * threshold.
+ */
 class HashTable {
   /// @brief The maximum load factor before resizing the table.
   static constexpr double MAX_LOAD_FACTOR = 0.7;

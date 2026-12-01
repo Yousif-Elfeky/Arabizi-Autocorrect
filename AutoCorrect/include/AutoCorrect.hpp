@@ -8,8 +8,16 @@
 
 #include "HashTable.hpp"
 
+/**
+ * @brief A class that provides autocorrect functionality for Arabizi words.
+ * It uses a hash table to store a dictionary of words and their frequencies.
+ * The class provides methods to check the correctness of words and sentences,
+ * suggest similar words, and autocomplete words based on a given prefix. It
+ * also generates variants of words based on specific rules and computes the
+ * edit distance between words to determine their similarity.
+ */
 class AutoCorrect {
-  // alias to make my life easier :)
+  // alias to make my life easier :) because c++ is c++
   using vstr = std::vector<std::string>;
   using StringPair = std::pair<std::string, std::string>;
   using StringPairs = std::vector<StringPair>;

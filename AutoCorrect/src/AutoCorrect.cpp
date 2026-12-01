@@ -65,6 +65,7 @@ void AutoCorrect::apply_short_voles(const std::string& word,
   for (std::size_t i = 0; i < word.size(); ++i) {
     if (vowels.find(word[i]) != std::string_view::npos) {
       // if there are two vowles next to each other, do not remove them
+      // this line is why i cannot use the apply_replacements function
       if (i > 0 && vowels.find(word[i - 1]) != std::string_view::npos) continue;
 
       if (i + 1 < word.size() &&
