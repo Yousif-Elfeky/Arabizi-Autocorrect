@@ -22,7 +22,7 @@ class HashTable {
   /// @brief @return the current load factor of the table.
   double getLF() const;
   /// @brief insert @paramaram s to the table
-  void insert(const std::string& s);
+  void insert(const std::string& s, std::size_t frequency = 1);
   Word* find(const std::string& s);
   bool remove(const std::string& s);
   /// @brief @return the table size.
@@ -37,6 +37,10 @@ class HashTable {
   void printTable() const;
   /// @brief @return a vector of pointers to the words in the table.
   std::vector<Word*> getWords();
+  /// @brief loads the dictionary from a csv file.
+  /// @param filename the name of the file to load.
+  /// @return true if the dictionary was loaded successfully, false otherwise.
+  bool loadDictionary(const std::string& filename);
 
  private:
   /// @brief Takes the @param key and @param attempt @return computes the hash.

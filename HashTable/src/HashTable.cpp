@@ -1,7 +1,9 @@
 #include "HashTable.hpp"
 
+#include <fstream>
 #include <optional>
 #include <print>
+#include <sstream>
 #include <utility>
 
 HashTable::HashTable() noexcept { m_table.resize(10, std::nullopt); }
@@ -32,12 +34,12 @@ std::size_t HashTable::hash(const std::string& key, std::size_t attempt) const {
   }
   return (h_key + attempt) % capacity();
 }
-void HashTable::insert(const std::string& s) {
+void HashTable::insert(const std::string& s, std::size_t frequency) {
   for (std::size_t attempt{0}; attempt < capacity(); ++attempt) {
     std::size_t idx = hash(s, attempt);
     if (m_table.at(idx).has_value()) {
       if (m_table.at(idx)->text == s) {
-        ++m_table.at(idx)->frequency;
+        m_table.at(idx)->frequency += frequency;
         return;
       }
       ++m_totalCollisions;
@@ -46,16 +48,16 @@ void HashTable::insert(const std::string& s) {
     // resize if needed
     if (static_cast<double>(m_occupied + 1) / capacity() > MAX_LOAD_FACTOR) {
       rebuild(getPrimeCap(REBUILD_FACTOR));
-      insert(s);
+      insert(s, frequency);
       return;
     }
-    m_table.at(idx).emplace(Word{s, 1});
+    m_table.at(idx).emplace(Word{s, frequency});
     ++m_occupied;
     return;
   }
   // no empty slots? resize and insert again.
   rebuild(getPrimeCap(REBUILD_FACTOR));
-  insert(s);
+  insert(s, frequency);
 }
 Word* HashTable::find(const std::string& s) {
   std::size_t probes{0};
@@ -186,4 +188,27 @@ std::vector<Word*> HashTable::getWords() {
     }
   }
   return words;
+}
+bool HashTable::loadDictionary(const std::string& filename) {
+  std::ifstream file(filename);
+  if (!file) return false;
+
+  std::string line;
+  std::getline(file, line);  // skip header
+
+  while (std::getline(file, line)) {
+    std::stringstream ss(line);
+
+    std::string word, meaning, frequency;
+
+    std::getline(ss, word, ',');
+    std::getline(ss, meaning, ',');  // ignore meaning
+    std::getline(ss, frequency);
+
+    if (word.empty() || frequency.empty()) continue;
+    std::size_t freq = std::stoul(frequency);
+    insert(word, freq);
+  }
+
+  return true;
 }

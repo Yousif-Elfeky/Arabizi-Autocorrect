@@ -1,50 +1,8 @@
+#include <iostream>
 #include <print>
 
 #include "AutoCorrect.hpp"
 #include "HashTable.hpp"
-
-auto main() -> int {
-  HashTable dictionary;
-
-  for (const auto& word : {"3ayez", "3amel", "kteer", "gameel", "mesh", "mish",
-                           "bokra", "bukra"}) {
-    dictionary.insert(word);
-  }
-  AutoCorrect autocorrect{dictionary};
-
-  for (const std::string word : {"3ayez", "3ayz", "gamil", "unknown"}) {
-    const auto result = autocorrect.checkWord(word);
-
-    switch (result.status) {
-      case AutoCorrect::WordStatus::Correct:
-        std::println("{}: Correct", word);
-        break;
-
-      case AutoCorrect::WordStatus::Variant:
-        std::println("{}: Variant of {}", word, result.dictionaryWord->text);
-        break;
-
-      case AutoCorrect::WordStatus::Unknown:
-        std::println("{}: Unknown", word);
-        break;
-    }
-  }
-  for (Word* word : autocorrect.suggest("bokra")) {
-    std::println("{} (frequency: {})", word->text, word->frequency);
-  }
-  dictionary.insert("3ayez");
-  dictionary.insert("3ayez");
-  dictionary.insert("3ayez");
-
-  dictionary.insert("3ayz");
-  dictionary.insert("3ayz");
-
-  dictionary.insert("3amel");
-  dictionary.insert("3am");
-  for (Word* word : autocorrect.autocomplete("3ay")) {
-    std::println("{} (frequency: {})", word->text, word->frequency);
-  }
-}
 /*
  * Supported Arabizi spelling variations:
  *
@@ -69,3 +27,79 @@ auto main() -> int {
  *    7elwa -> 7elwah
  *    gamila -> gamilah
  */
+auto main() -> int {
+  HashTable dictionary;
+
+  dictionary.loadDictionary("wordlist.csv");
+
+  AutoCorrect autocorrect{dictionary};
+
+  while (true) {
+    std::println("\n================================");
+    std::println("       Arabizi Autocorrect");
+    std::println("================================");
+    std::println("1. Check a sentence");
+    std::println("2. Get spelling suggestions");
+    std::println("3. Autocomplete");
+    std::println("4. Add a dictionary word");
+    std::println("5. Delete a dictionary word");
+    std::println("6. Change preferred spelling");
+    std::println("7. Save dictionary");
+    std::println("0. Exit");
+    std::print("\nChoose an option: ");
+
+    std::string choice;
+
+    if (!std::getline(std::cin, choice)) break;
+
+    if (choice == "0") {
+      std::println("Goodbye!");
+      break;
+    }
+
+    if (choice == "1") {
+      std::println("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA");
+    } else if (choice == "2") {
+      std::print("Enter a word: ");
+
+      std::string word;
+      if (!std::getline(std::cin, word)) break;
+
+      const auto suggestions = autocorrect.suggest(word);
+      if (suggestions.empty()) {
+        std::println("No reasonable suggestions found.");
+      } else {
+        std::println("Did you mean:");
+        for (const auto* suggestion : suggestions) {
+          std::println("  {} (frequency: {})", suggestion->text,
+                       suggestion->frequency);
+        }
+      }
+    } else if (choice == "3") {
+      std::print("Enter a prefix (at least 2 characters): ");
+
+      std::string prefix;
+      if (!std::getline(std::cin, prefix)) break;
+
+      const auto matches = autocorrect.autocomplete(prefix);
+      if (matches.empty()) {
+        std::println("No matching words found.");
+      } else {
+        for (const auto* match : matches) {
+          std::println("  {} (frequency: {})", match->text, match->frequency);
+        }
+      }
+    } else if (choice == "4") {
+      std::println("Zndfksjfnsdnf.");
+    } else if (choice == "5") {
+      std::println("sldnfosdnfs");
+    } else if (choice == "6") {
+      std::println("slkfdnskndf");
+    } else if (choice == "7") {
+      std::println("lskjbfksdnbf");
+    } else {
+      std::println("Invalid option. Please choose 0-7.");
+    }
+  }
+  return 0;
+}
