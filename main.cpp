@@ -1,28 +1,34 @@
 #include <print>
-#include <vector>
 
+#include "AutoCorrect.hpp"
 #include "HashTable.hpp"
 
 auto main() -> int {
-  HashTable h;
-  std::vector<std::string> words{"11",  "w323", "sjdbf", "sdd",  "sjd",
-                                 "sdn", "sid",  "oiwe",  "sdd",  "osid",
-                                 "isd", "sidh", "sidj",  "soidn"};
-  HashTable table;
-  for (const auto& w : words) table.insert(w);
-  for (const auto& w : words) table.insert(w);
-  for (const auto& w : words) table.insert(w);
-  for (const auto& w : words) table.insert(w);
-  for (const auto& w : words) table.insert(w);
-  for (const auto& w : words) table.insert(w);
-  std::println("Table cap = {}, Table occupied = {}", table.capacity(),
-               table.occupied());
+  HashTable dictionary;
 
-  std::println("Table.find(10) = {}", table.find(words.at(10))->text);
+  for (const auto& word : {"3ayez", "3amel", "kteer", "gameel", "mesh", "mish",
+                           "bokra", "bukra"}) {
+    dictionary.insert(word);
+  }
+  AutoCorrect autocorrect{dictionary};
 
-  table.printStats();
-  table.printTable();
-  return 0;
+  for (const std::string word : {"3ayez", "3ayz", "gamil", "unknown"}) {
+    const auto result = autocorrect.checkWord(word);
+
+    switch (result.status) {
+      case AutoCorrect::WordStatus::Correct:
+        std::println("{}: Correct", word);
+        break;
+
+      case AutoCorrect::WordStatus::Variant:
+        std::println("{}: Variant of {}", word, result.dictionaryWord->text);
+        break;
+
+      case AutoCorrect::WordStatus::Unknown:
+        std::println("{}: Unknown", word);
+        break;
+    }
+  }
 }
 /*
  * Supported Arabizi spelling variations:

@@ -16,10 +16,22 @@ class AutoCorrect {
   using Replacement = std::pair<std::string_view, std::string_view>;
 
  public:
+  /// @brief an enum that represents the status of a word.
+  enum class WordStatus { Correct, Variant, Unknown };
+  /// @brief a struct that holds the result of a word check.
+  struct WordCheckResult {
+    WordStatus status;
+    Word* dictionaryWord;
+  };
+
+ public:
   /// @brief a constructor that takes @param dictionary
   AutoCorrect(HashTable& dictionary);
-  /// @brief @returns the correct spilling of @param input.
-  Word* correct(const std::string& input);
+  /// @brief checks if the word is correct, a variant or unknown.
+  /// @param input the word to check.
+  /// @return a WordCheckResult that holds the status of the word and a pointer
+  /// to the word in the dictionary if it is correct or a variant.
+  WordCheckResult checkWord(const std::string& input);
 
  private:
   /// @brief generates all the varians of a given @param word according to the 5

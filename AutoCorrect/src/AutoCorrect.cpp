@@ -13,23 +13,24 @@ AutoCorrect::vstr AutoCorrect::generateVariants(const std::string& word) const {
   return variants;
 }
 
-Word* AutoCorrect::correct(const std::string& input) {
+AutoCorrect::WordCheckResult AutoCorrect::checkWord(const std::string& input) {
   // check for an exact match.
-  if (Word* exact = m_dictionary.find(input)) return exact;
+  if (Word* match = m_dictionary.find(input)) {
+    return {WordStatus::Correct, match};
+  }
 
-  // gen the variants of the input word.
+  // gen the variants of the input word
   const vstr variants = generateVariants(input);
-
-  // best match is the variant with the highest frequency in the dictionary.
   Word* bestMatch = nullptr;
+
   for (const auto& variant : variants) {
     Word* match = m_dictionary.find(variant);
     if (match && (!bestMatch || match->frequency > bestMatch->frequency)) {
       bestMatch = match;
     }
   }
-
-  return bestMatch;
+  if (bestMatch) return {WordStatus::Variant, bestMatch};
+  return {WordStatus::Unknown, nullptr};
 }
 void AutoCorrect::add_variant(vstr& variants, std::string variant) const {
   // this if statmented makes sure that we do not add duplicate candidates.
@@ -91,7 +92,7 @@ void AutoCorrect::apply_vole_interchange(const std::string& word,
 void AutoCorrect::apply_taa_ending(const std::string& word,
                                    vstr& variants) const {
   if (word.ends_with('a')) add_variant(variants, word + "h");
-
+  // check if the word ends with "ah" and remove the "h" to create a variant.
   if (word.ends_with("ah"))
     add_variant(variants, word.substr(0, word.size() - 1));
 }
