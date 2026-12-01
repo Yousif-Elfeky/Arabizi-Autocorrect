@@ -39,6 +39,12 @@ class AutoCorrect {
   /// similar to the input word.
   std::vector<Word*> suggest(const std::string& input);
 
+  /// @brief suggests a list of words that start with the input prefix.
+  /// @param prefix the prefix to suggest words for.
+  /// @return a vector of pointers to the words in the dictionary that start
+  /// with the input prefix.
+  std::vector<Word*> autocomplete(const std::string& prefix);
+
  private:
   /// @brief generates all the varians of a given @param word according to the 5
   /// rules we decided on, could expaind to more rules in the future.

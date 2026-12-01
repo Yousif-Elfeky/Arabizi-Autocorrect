@@ -165,3 +165,24 @@ std::vector<Word*> AutoCorrect::suggest(const std::string& input) {
 
   return result;
 }
+std::vector<Word*> AutoCorrect::autocomplete(const std::string& prefix) {
+  // Autocomplete requires at least two characters.
+  if (prefix.size() < 2) return {};
+
+  std::vector<Word*> matches;
+
+  for (Word* word : m_dictionary.getWords()) {
+    if (word->text.starts_with(prefix)) matches.push_back(word);
+  }
+
+  // most frequent words first.
+  std::sort(matches.begin(), matches.end(), [](const Word* a, const Word* b) {
+    if (a->frequency != b->frequency) return a->frequency > b->frequency;
+    return a->text < b->text;
+  });
+
+  // at most five suggestions.
+  if (matches.size() > 5) matches.resize(5);
+
+  return matches;
+}

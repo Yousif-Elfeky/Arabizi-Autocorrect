@@ -32,6 +32,18 @@ auto main() -> int {
   for (Word* word : autocorrect.suggest("bokra")) {
     std::println("{} (frequency: {})", word->text, word->frequency);
   }
+  dictionary.insert("3ayez");
+  dictionary.insert("3ayez");
+  dictionary.insert("3ayez");
+
+  dictionary.insert("3ayz");
+  dictionary.insert("3ayz");
+
+  dictionary.insert("3amel");
+  dictionary.insert("3am");
+  for (Word* word : autocorrect.autocomplete("3ay")) {
+    std::println("{} (frequency: {})", word->text, word->frequency);
+  }
 }
 /*
  * Supported Arabizi spelling variations:
