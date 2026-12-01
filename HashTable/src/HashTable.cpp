@@ -212,3 +212,16 @@ bool HashTable::loadDictionary(const std::string& filename) {
 
   return true;
 }
+bool HashTable::saveDictionary(const std::string& filename) {
+  std::ofstream file(filename);
+
+  if (!file) return false;
+
+  file << "word,meaning,frequency\n";
+
+  for (const auto* word : getWords()) {
+    file << word->text << ",," << word->frequency << '\n';
+  }
+
+  return file.good();
+}

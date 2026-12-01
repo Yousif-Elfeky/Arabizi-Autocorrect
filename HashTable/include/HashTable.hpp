@@ -41,6 +41,7 @@ class HashTable {
   /// @param filename the name of the file to load.
   /// @return true if the dictionary was loaded successfully, false otherwise.
   bool loadDictionary(const std::string& filename);
+  bool saveDictionary(const std::string& filename);
 
  private:
   /// @brief Takes the @param key and @param attempt @return computes the hash.
