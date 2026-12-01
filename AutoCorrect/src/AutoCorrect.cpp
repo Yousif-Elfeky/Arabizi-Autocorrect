@@ -3,6 +3,34 @@
 #include <algorithm>
 AutoCorrect::AutoCorrect(HashTable& dictionary) : m_dictionary(dictionary) {}
 
+AutoCorrect::vstr AutoCorrect::generateVariants(const std::string& word) const {
+  vstr variants;
+  apply_short_voles(word, variants);
+  apply_long_voles(word, variants);
+  apply_numb_letter_interchange(word, variants);
+  apply_vole_interchange(word, variants);
+  apply_taa_ending(word, variants);
+  return variants;
+}
+
+Word* AutoCorrect::correct(const std::string& input) {
+  // check for an exact match.
+  if (Word* exact = m_dictionary.find(input)) return exact;
+
+  // gen the variants of the input word.
+  const vstr variants = generateVariants(input);
+
+  // best match is the variant with the highest frequency in the dictionary.
+  Word* bestMatch = nullptr;
+  for (const auto& variant : variants) {
+    Word* match = m_dictionary.find(variant);
+    if (match && (!bestMatch || match->frequency > bestMatch->frequency)) {
+      bestMatch = match;
+    }
+  }
+
+  return bestMatch;
+}
 void AutoCorrect::add_variant(vstr& variants, std::string variant) const {
   // this if statmented makes sure that we do not add duplicate candidates.
   if (std::find(variants.begin(), variants.end(), variant) == variants.end())
