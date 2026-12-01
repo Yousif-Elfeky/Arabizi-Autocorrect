@@ -1,6 +1,7 @@
 #pragma once
 
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "HashTable.hpp"
@@ -10,6 +11,7 @@ class AutoCorrect {
   using vstr = std::vector<std::string>;
   using StringPair = std::pair<std::string, std::string>;
   using StringPairs = std::vector<StringPair>;
+  using Replacement = std::pair<std::string_view, std::string_view>;
 
  public:
   /// @brief a constructor that takes @param dictionary
@@ -28,6 +30,12 @@ class AutoCorrect {
                                      vstr& variants) const;
   void apply_vole_interchange(const std::string& word, vstr& variants) const;
   void apply_taa_ending(const std::string& word, vstr& variants) const;
+
+  // helper functions
+  void add_variant(vstr& variants, std::string variant) const;
+  void apply_replacements(
+      const std::string& word, vstr& variants,
+      std::initializer_list<Replacement> replacements) const;
 
  private:
   HashTable& m_dictionary;
