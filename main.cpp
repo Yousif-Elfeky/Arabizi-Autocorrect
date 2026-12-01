@@ -58,7 +58,10 @@ auto main() -> int {
     }
 
     if (choice == "1") {
-      std::println("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA");
+      std::print("Enter a sentence: ");
+      std::string sentence;
+      std::getline(std::cin, sentence);
+      autocorrect.checkSentence(sentence);
     } else if (choice == "2") {
       std::print("Enter a word: ");
 
@@ -90,13 +93,61 @@ auto main() -> int {
         }
       }
     } else if (choice == "4") {
-      std::println("Zndfksjfnsdnf.");
+      std::print("Enter the new word: ");
+      std::string word;
+      std::getline(std::cin, word);
+      if (dictionary.find(word)) {
+        std::println("Word already exists.");
+        break;
+      }
+      dictionary.insert(word);
+      std::println("Word added.");
+      break;
     } else if (choice == "5") {
-      std::println("sldnfosdnfs");
+      std::print("Enter the word to delete: ");
+      std::string word;
+      std::getline(std::cin, word);
+      if (dictionary.remove(word))
+        std::println("Word deleted.");
+      else
+        std::println("Word not found.");
+
+      break;
     } else if (choice == "6") {
-      std::println("slkfdnskndf");
+      std::string oldWord, newWord;
+
+      std::print("Current spelling: ");
+      std::getline(std::cin, oldWord);
+
+      std::print("New spelling: ");
+      std::getline(std::cin, newWord);
+      auto* oldEntry = dictionary.find(oldWord);
+
+      if (!oldEntry) {
+        std::println("Original word not found.");
+        break;
+      }
+
+      if (dictionary.find(newWord)) {
+        std::println("New spelling already exists.");
+        break;
+      }
+      const std::size_t frequency = oldEntry->frequency;
+
+      if (dictionary.remove(oldWord)) {
+        dictionary.insert(newWord, frequency);
+        std::println("Word renamed.");
+      } else {
+        std::println("Could not rename word.");
+      }
+
+      break;
     } else if (choice == "7") {
-      std::println("lskjbfksdnbf");
+      if (dictionary.saveDictionary("wordlist1.csv"))
+        std::println("Dictionary saved.");
+      else
+        std::println("Could not save dictionary.");
+      break;
     } else {
       std::println("Invalid option. Please choose 0-7.");
     }
