@@ -32,7 +32,9 @@ class AutoCorrect {
   /// @return a WordCheckResult that holds the status of the word and a pointer
   /// to the word in the dictionary if it is correct or a variant.
   WordCheckResult checkWord(const std::string& input);
-
+  /// @brief checks if the sentence is correct, a variant or unknown.
+  /// @param sentence the sentence to check.
+  void checkSentence(const std::string& sentence);
   /// @brief suggests a list of words that are similar to the input word.
   /// @param input the word to suggest similar words for.
   /// @return a vector of pointers to the words in the dictionary that are

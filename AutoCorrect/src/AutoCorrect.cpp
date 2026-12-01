@@ -1,6 +1,8 @@
 #include "AutoCorrect.hpp"
 
 #include <algorithm>
+#include <print>
+
 AutoCorrect::AutoCorrect(HashTable& dictionary) : m_dictionary(dictionary) {}
 
 AutoCorrect::vstr AutoCorrect::generateVariants(const std::string& word) const {
@@ -185,4 +187,57 @@ std::vector<Word*> AutoCorrect::autocomplete(const std::string& prefix) {
   if (matches.size() > 5) matches.resize(5);
 
   return matches;
+}
+void AutoCorrect::checkSentence(const std::string& sentence) {
+  std::string word;
+
+  auto processWord = [&]() -> void {
+    if (word.empty()) return;
+
+    std::string original = word;
+    word.clear();
+
+    auto result = checkWord(original);
+
+    // increase frequency of the word in the dictionary if it is correct or a
+    // variant.
+    if (result.dictionaryWord) m_dictionary.insert(result.dictionaryWord->text);
+
+    switch (result.status) {
+      case WordStatus::Correct:
+        std::println("{}: Correct", original);
+        break;
+
+      case WordStatus::Variant:
+        std::println("{} -> {}", original, result.dictionaryWord->text);
+        break;
+
+      case WordStatus::Unknown: {
+        std::println("{}: Unknown", original);
+
+        auto suggestions = suggest(original);
+
+        if (suggestions.empty()) {
+          std::println(
+              "  No suggestions. Please add the word to the dictionary if it "
+              "is correct.");
+        } else {
+          for (const auto* suggestion : suggestions)
+            std::println("  {}", suggestion->text);
+        }
+        break;
+      }
+    }
+  };
+
+  // build the word character by character, and when we hit a non-alphanumeric
+  for (unsigned char c : sentence) {
+    if (std::isalnum(c))
+      word += static_cast<char>(c);
+    else
+      processWord();
+  }
+
+  // process the last word if there is one.
+  processWord();
 }
